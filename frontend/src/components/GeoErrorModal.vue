@@ -1,0 +1,34 @@
+<template>
+  <div
+    class="h-screen absolute w-full z-10 flex justify-center items-start pt-[125px] bg-black/50"
+  >
+    <div class="flex flex-col bg-white w-[80%] sm:w-[450px] px-6 py-4 rounded">
+      <h1 class="text-lg mb-1">Error: {{ geoErrorMessage }}</h1>
+      <p class="text-sm mb-4">Bzupppp</p>
+      <button
+        @click="$emit('closeGeoError')"
+        class="self-start py-2 px-4 bg-red-500 text-white rounded-md text-sm"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</template>
+<script lang="ts">
+import { defineComponent } from "vue";
+
+export default defineComponent({
+  name: "GeoErrorModal",
+  emits: {
+    closeGeoError() {
+      return true;
+    },
+  },
+  props: {
+    geoErrorMessage: String,
+  },
+  setup() {
+    return {};
+  },
+});
+</script>
