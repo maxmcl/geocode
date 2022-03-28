@@ -21,9 +21,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     .route("/", get(index_handler))
     .route("/index.html", get(index_handler))
     .route("/api/get_nearby", post(get_nearby))
-    .route("/favicon.ico", static_handler.into_service())
-    .route("/js/*file", static_handler.into_service())
-    .route("/css/*file", static_handler.into_service());
+    .fallback(static_handler.into_service());
 
   // run it with hyper on localhost:3000
   axum::Server::bind(&"0.0.0.0:3000".parse().unwrap())
