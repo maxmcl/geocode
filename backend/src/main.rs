@@ -1,26 +1,35 @@
+use std::collections::HashMap;
+
 use axum::{
   body::{boxed, Full},
-  extract::Json,
+  extract::{Json, Path, Query},
   handler::Handler,
-  http::Uri,
+  http::{StatusCode, Uri},
   response::{IntoResponse, Response},
-  routing::{get, post},
+  routing::get,
   Router,
 };
 use dotenv::dotenv;
-use mime_guess;
 use rust_embed::RustEmbed;
-use serde_json::Value;
+use serde::Serialize;
+
+mod api;
+mod state;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
   dotenv()?;
-  let api_key = std::env::var("API_KEY")?;
+  let state = state::State {
+    api_key: std::env::var("API_KEY")?,
+  };
   // build our application with a single route
   let app = Router::new()
     .route("/", get(index_handler))
     .route("/index.html", get(index_handler))
-    .route("/api/get_nearby", post(get_nearby))
+    .route(
+      "/api/search/:search_input",
+      get(move |path, query| search(path, query, state.clone())),
+    )
     .fallback(static_handler.into_service());
 
   // run it with hyper on localhost:3000
@@ -31,8 +40,28 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
   Ok(())
 }
 
-async fn get_nearby(Json(payload): Json<serde_json::Value>) -> Json<Value> {
-  Value::default().into()
+#[derive(Serialize)]
+struct SearchResult {}
+
+impl SearchResult {
+  fn from(map_box_result: api::MapBoxResult) -> Self {
+    Self {}
+  }
+}
+
+async fn search(
+  Path(search_input): Path<String>,
+  Query(params): Query<HashMap<String, String>>,
+  state: state::State,
+) -> Result<Json<SearchResult>, StatusCode> {
+  println!("Search input = {}, params = {:?}", search_input, params);
+  match api::query_mapbox(api::MapBoxBody {}, state).await {
+    Ok(result) => Ok(SearchResult::from(result).into()),
+    Err(e) => {
+      eprintln!("Error while querying MapBox: {}", e);
+      Err(StatusCode::from_u16(500).unwrap())
+    }
+  }
 }
 
 async fn index_handler() -> impl IntoResponse {
