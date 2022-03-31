@@ -65,7 +65,7 @@
 
 <script lang="ts">
 import { defineComponent, PropType, ref, Ref } from "vue";
-// import axios from "axios";
+import axios from "axios";
 
 import LoadingSpinner from "@/components/LoadingSpinner.vue";
 import { Coords } from "@/types";
@@ -94,6 +94,7 @@ export default defineComponent({
     "plotResult",
     "toggleSearchResults",
     "removeResult",
+    "getLocError",
   ],
   setup(props, { emit }) {
     const searchInput: Ref<string | null> = ref(null);
@@ -111,7 +112,7 @@ export default defineComponent({
         if (!searchInput.value) {
           return;
         }
-        console.log(`Searcing for ${searchInput.value}`);
+        console.log(`Searching for ${searchInput.value}`);
         const params = new URLSearchParams({
           fuzzy_match: "true",
           language: "en",
@@ -119,29 +120,16 @@ export default defineComponent({
           longitude: String(props.coords ? props.coords.longitude : 0),
           latitude: String(props.coords ? props.coords.latitude : 0),
         });
-        /*
-        searchData.value = (
-          await axios.get(`/api/search/${searchInput.value}?${params}`)
-        ).data.features;
-        */
-        // TODO: remove, just to mimic the API call
-        setTimeout(() => {
-          searchData.value = [
-            {
-              place_name_en: "Messorem Bracitorium",
-              coords: {
-                latitude: 45.47069515100337,
-                longitude: -73.58124932954426,
-              },
-              address: "233 Pitt Street",
-              city: "Montreal",
-              state: "Quebec",
-              category: "Beer",
-              text: "Messorem Bracitorium",
-            },
-          ];
-          console.log(`Got ${searchData.value}`);
-        }, 500);
+        try {
+          const resp = await axios.get(
+            `/api/search/${searchInput.value}?${params}`
+          );
+          console.log(resp);
+          searchData.value = resp.data;
+        } catch (e) {
+          console.log(e);
+          emit("getLocError", `Failed to get search data: ${e}`);
+        }
       }, TIMEOUT);
     };
 

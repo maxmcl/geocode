@@ -4,7 +4,7 @@
   >
     <div class="flex flex-col bg-white w-[80%] sm:w-[450px] px-6 py-4 rounded">
       <h1 class="text-lg mb-1">Error: {{ geoErrorMessage }}</h1>
-      <p class="text-sm mb-4">Bzupppp</p>
+      <p class="text-sm mb-4">{{ description }}</p>
       <button
         @click="$emit('closeGeoError')"
         class="self-start py-2 px-4 bg-red-500 text-white rounded-md text-sm"
@@ -28,7 +28,8 @@ export default defineComponent({
     geoErrorMessage: String,
   },
   setup() {
-    return {};
+    const description = "";
+    return { description };
   },
 });
 </script>

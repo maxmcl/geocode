@@ -5,6 +5,8 @@ use crate::state::State;
 #[derive(Deserialize)]
 pub struct MapBoxResult {}
 
+type MapBoxResults = Vec<MapBoxResult>;
+
 const MAPBOX_API: &str = "";
 
 #[derive(Serialize)]
@@ -13,7 +15,9 @@ pub struct MapBoxBody {}
 pub async fn query_mapbox(
   body: MapBoxBody,
   state: State,
-) -> Result<MapBoxResult, Box<dyn std::error::Error>> {
+) -> Result<MapBoxResults, Box<dyn std::error::Error>> {
+  Ok(vec![MapBoxResult {}])
+  /*
   let params = [("token", state.api_key)];
   Ok(
     reqwest::Client::new()
@@ -25,4 +29,5 @@ pub async fn query_mapbox(
       .json::<MapBoxResult>()
       .await?,
   )
+  */
 }

@@ -13,6 +13,7 @@
       @plotResult="plotResult"
       @toggleSearchResults="searchResults = !searchResults"
       @removeResult="removeResult"
+      @getLocError="getLocError"
     />
     <div id="map" class="h-full z-[1]"></div>
   </div>
@@ -143,6 +144,7 @@ export default defineComponent({
       plotResult,
       searchResults,
       removeResult,
+      getLocError,
     };
   },
 });
