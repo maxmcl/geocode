@@ -2,22 +2,35 @@ use serde::Deserialize;
 use std::collections::HashMap;
 
 #[derive(Deserialize, Debug)]
-struct Geometry {
-  coordinates: [f32; 2],
+pub struct Geometry {
+  pub coordinates: [f32; 2],
 }
 
 #[derive(Deserialize, Debug)]
-struct Properties {
-  address: String,
-  category: String,
+pub struct Properties {
+  pub address: String,
+  pub category: String,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct Context {
+  id: String,
+  pub text_en: String,
+}
+
+impl Context {
+  pub fn is(&self, value: &str) -> bool {
+    self.id.starts_with(value)
+  }
 }
 
 #[derive(Deserialize, Debug)]
 pub struct Feature {
-  properties: Properties,
-  text: String,
-  place_name_en: String,
-  geometry: Geometry,
+  pub properties: Properties,
+  pub text: String,
+  pub place_name_en: String,
+  pub geometry: Geometry,
+  pub context: Vec<Context>,
 }
 
 #[derive(Deserialize, Debug)]

@@ -15,6 +15,15 @@ pub struct Coords {
   longitude: f32,
 }
 
+impl From<api::Geometry> for Coords {
+  fn from(geometry: api::Geometry) -> Self {
+    Self {
+      longitude: *geometry.coordinates.get(0).unwrap_or(&0f32),
+      latitude: *geometry.coordinates.get(1).unwrap_or(&0f32),
+    }
+  }
+}
+
 #[derive(Serialize, Debug)]
 pub struct SearchResult {
   place_name_en: String,
@@ -28,24 +37,28 @@ pub struct SearchResult {
 
 pub type SearchResults = Vec<SearchResult>;
 
-impl SearchResult {
+impl From<api::Feature> for SearchResult {
   fn from(feature: api::Feature) -> Self {
-    println!("{:?}", feature);
-    let out = Self {
-      place_name_en: "Messorem Bracitorium".to_owned(),
-      coords: Coords {
-        latitude: 45.47069515100337,
-        longitude: -73.58124932954426,
-      },
-      address: "233 Pitt Street".to_owned(),
-      city: "Montreal".to_owned(),
-      state: "Quebec".to_owned(),
-      category: "Beer".to_owned(),
-      text: "Messorem Bracitorium".to_owned(),
-    };
-    println!("Returning {:?}", out);
-    out
+    Self {
+      place_name_en: feature.place_name_en,
+      coords: Coords::from(feature.geometry),
+      address: feature.properties.address,
+      city: get_context_value_for_key(feature.context.iter(), "place"),
+      state: get_context_value_for_key(feature.context.iter(), "state"),
+      category: feature.properties.category,
+      text: feature.text,
+    }
   }
+}
+
+fn get_context_value_for_key<'a, I>(mut contexts: I, key: &str) -> String
+where
+  I: Iterator<Item = &'a api::Context>,
+{
+  contexts
+    .find(|context| context.is(key))
+    .map(|context| context.text_en.clone())
+    .unwrap_or_else(|| "".to_owned())
 }
 
 pub async fn search(
