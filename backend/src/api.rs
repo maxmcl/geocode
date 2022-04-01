@@ -1,33 +1,83 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use std::collections::HashMap;
 
-use crate::state::State;
+#[derive(Deserialize, Debug)]
+struct Geometry {
+  coordinates: [f32; 2],
+}
 
-#[derive(Deserialize)]
-pub struct MapBoxResult {}
+#[derive(Deserialize, Debug)]
+struct Properties {
+  address: String,
+  category: String,
+}
 
-type MapBoxResults = Vec<MapBoxResult>;
+#[derive(Deserialize, Debug)]
+pub struct Feature {
+  properties: Properties,
+  text: String,
+  place_name_en: String,
+  geometry: Geometry,
+}
 
-const MAPBOX_API: &str = "";
+#[derive(Deserialize, Debug)]
+pub struct MapBoxResult {
+  pub features: Vec<Feature>,
+}
 
-#[derive(Serialize)]
-pub struct MapBoxBody {}
+#[derive(Deserialize, Debug)]
+pub struct MapBoxParams {
+  fuzzy_match: String,
+  language: String,
+  limit: String,
+  longitude: String,
+  latitude: String,
+}
+
+pub struct WrappedParams {
+  params: MapBoxParams,
+  access_token: String,
+}
+
+impl WrappedParams {
+  pub fn new(params: MapBoxParams, access_token: String) -> Self {
+    Self {
+      params,
+      access_token,
+    }
+  }
+}
+
+impl From<WrappedParams> for HashMap<String, String> {
+  fn from(params: WrappedParams) -> Self {
+    HashMap::from([
+      ("access_token".to_owned(), params.access_token),
+      ("limit".to_owned(), params.params.limit),
+      (
+        "proximity".to_owned(),
+        format!("{},{}", params.params.longitude, params.params.latitude),
+      ),
+      ("fuzzy_match".to_owned(), params.params.fuzzy_match),
+      ("language".to_owned(), params.params.language),
+    ])
+  }
+}
+
+const MAPBOX_API: &str = "https://api.mapbox.com/geocoding/v5/mapbox.places/";
 
 pub async fn query_mapbox(
-  body: MapBoxBody,
-  state: State,
-) -> Result<MapBoxResults, Box<dyn std::error::Error>> {
-  Ok(vec![MapBoxResult {}])
-  /*
-  let params = [("token", state.api_key)];
+  search_input: String,
+  params: WrappedParams,
+) -> Result<MapBoxResult, Box<dyn std::error::Error>> {
+  let url = reqwest::Url::parse(MAPBOX_API)
+    .expect("Hardcoded URL is valid")
+    .join(&urlencoding::encode(&format!("{}.json", search_input)))?;
+  let url = reqwest::Url::parse_with_params(url.as_str(), HashMap::from(params))?;
+  println!("Querying: {}", url);
   Ok(
-    reqwest::Client::new()
-      .post(MAPBOX_API)
-      .form(&params)
-      .json(&body)
-      .send()
+    reqwest::get(url.as_str())
       .await?
       .json::<MapBoxResult>()
       .await?,
   )
-  */
 }
